@@ -28,6 +28,7 @@ class FanController:
     overwritten_strategy = None
     output_format = None
     speed = 0
+    setspeed = 0
     temp_history = collections.deque([0] * 100, maxlen=100)
     active = True
     timecount = 0
@@ -52,9 +53,15 @@ class FanController:
     def get_actual_temperature(self):
         return self.hardware_controller.get_temperature()
 
-    def set_speed(self, speed):
-        self.speed = speed
-        self.hardware_controller.set_speed(speed)
+    def update_speed(self):
+        self.speed = min(
+            self.speed + self.get_current_strategy().rate_limit,
+            max(
+                self.speed - self.get_current_strategy().rate_limit,
+                self.setspeed
+            )
+        )
+        self.hardware_controller.set_speed(self.speed)
 
     def is_on_ac(self):
         return self.hardware_controller.is_on_ac()
@@ -157,7 +164,7 @@ class FanController:
             slope = (max_point["speed"] - min_point["speed"]) / (max_point["temp"] - min_point["temp"])
             new_speed = int(min_point["speed"] + (current_temp - min_point["temp"]) * slope)
         if self.active:
-            self.set_speed(new_speed)
+            self.setspeed = new_speed
 
     def dump_details(self):
         current_strategy = self.get_current_strategy()
@@ -168,6 +175,7 @@ class FanController:
         return StatusRuntimeResult(
             current_strategy.name,
             self.overwritten_strategy is None,
+            self.setspeed,
             self.speed,
             current_temperature,
             moving_average_temp,
@@ -188,6 +196,8 @@ class FanController:
                     if self.timecount % self.get_current_strategy().fan_speed_update_frequency == 0:
                         self.adapt_speed(temp)
                         self.timecount = 0
+
+                    self.update_speed()
 
                     self.temp_history.append(temp)
 

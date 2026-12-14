@@ -9,6 +9,7 @@ class StatusRuntimeResult(RuntimeResult):
         self,
         strategy,
         default,
+        setspeed,
         speed,
         temperature,
         moving_average_temperature,
@@ -19,6 +20,7 @@ class StatusRuntimeResult(RuntimeResult):
         super().__init__(CommandStatus.SUCCESS)
         self.strategy = strategy
         self.default = default
+        self.setspeed = setspeed
         self.speed = speed
         self.temperature = temperature
         self.movingAverageTemperature = moving_average_temperature
@@ -30,6 +32,7 @@ class StatusRuntimeResult(RuntimeResult):
         return (
             f"Strategy: '{self.strategy}'{os.linesep}"
             f"Default: {self.default}{os.linesep}"
+            f"SetSpeed: {self.setspeed}%{os.linesep}"
             f"Speed: {self.speed}%{os.linesep}"
             f"Temp: {self.temperature}°C{os.linesep}"
             f"MovingAverageTemp: {self.movingAverageTemperature}°C{os.linesep}"
