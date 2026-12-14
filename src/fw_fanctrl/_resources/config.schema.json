@@ -72,6 +72,12 @@
                     "maximum": 10,
                     "description": "How frequently (in seconds) to update the fan speed."
                 },
+                "rateLimit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "description": "The maximum rate (in percentage) that the fan speed can change per second."
+                },
                 "movingAverageInterval": {
                     "type": "integer",
                     "minimum": 1,
