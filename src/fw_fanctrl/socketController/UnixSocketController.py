@@ -66,9 +66,15 @@ class UnixSocketController(SocketController, ABC):
                         CommandStatus.ERROR, f"An error occurred while treating a socket command: {e}"
                     ).to_output_format(getattr(args, "output_format", None))
                     print(_cre, file=sys.stderr)
-                    client_socket.sendall(_cre.encode("utf-8"))
+                    try:
+                        client_socket.sendall(_cre.encode("utf-8"))
+                    except OSError:
+                        pass
                 finally:
-                    client_socket.shutdown(socket.SHUT_WR)
+                    try:
+                        client_socket.shutdown(socket.SHUT_WR)
+                    except OSError:
+                        pass
                     client_socket.close()
         finally:
             self.stop_server_socket()
